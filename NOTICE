@@ -1,0 +1,27 @@
+OpenDash Legal Notices
+======================
+
+This product includes software components licensed under various open-source licenses. 
+Specifically, it utilizes the Qt Framework.
+
+Qt (LGPLv3)
+-----------
+This product uses the Qt Toolkit version 6.8.0, which is licensed under the 
+GNU Lesser General Public License version 3 (LGPLv3).
+
+- You may obtain the source code for the Qt components used at https://www.qt.io/download.
+- In accordance with the LGPLv3, users are permitted to replace or modify the Qt 
+  libraries used in this product. For hardware distributions, the manufacturer 
+  provides the necessary technical information to facilitate the relinking or 
+  replacement of these libraries upon request.
+- The Qt Toolkit is copyright (C) The Qt Company Ltd and other contributors. 
+  Qt and the Qt logo are trademarks of The Qt Company Ltd.
+
+Third-Party Fonts
+-----------------
+This product utilizes the following fonts:
+- Saira and Saira Condensed: Licensed under the SIL Open Font License.
+- Sora: Licensed under the SIL Open Font License.
+- JetBrains Mono: Licensed under the SIL Open Font License.
+
+The SIL Open Font License is available at http://scripts.sil.org/OFL.

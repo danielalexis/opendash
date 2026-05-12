@@ -19,6 +19,16 @@ class VehicleDataManager : public QObject
     Q_PROPERTY(double odometer READ odometer NOTIFY odometerChanged)
     Q_PROPERTY(bool headlights READ headlights NOTIFY headlightsChanged)
     Q_PROPERTY(bool highBeams READ highBeams NOTIFY highBeamsChanged)
+    Q_PROPERTY(bool canActive READ canActive NOTIFY canActiveChanged)
+    
+    // New Telltales
+    Q_PROPERTY(bool seatbeltDriver READ seatbeltDriver NOTIFY seatbeltDriverChanged)
+    Q_PROPERTY(bool seatbeltPassenger READ seatbeltPassenger NOTIFY seatbeltPassengerChanged)
+    Q_PROPERTY(bool absWarning READ absWarning NOTIFY absWarningChanged)
+    Q_PROPERTY(bool oilWarning READ oilWarning NOTIFY oilWarningChanged)
+    Q_PROPERTY(bool batteryWarning READ batteryWarning NOTIFY batteryWarningChanged)
+    Q_PROPERTY(bool airbagWarning READ airbagWarning NOTIFY airbagWarningChanged)
+    Q_PROPERTY(bool doorOpenWarning READ doorOpenWarning NOTIFY doorOpenWarningChanged)
 
 public:
     explicit VehicleDataManager(QObject *parent = nullptr);
@@ -35,6 +45,15 @@ public:
     double odometer() const { return m_odometer; }
     bool headlights() const { return m_headlights; }
     bool highBeams() const { return m_highBeams; }
+    bool canActive() const { return m_canActive; }
+    
+    bool seatbeltDriver() const { return m_seatbeltDriver; }
+    bool seatbeltPassenger() const { return m_seatbeltPassenger; }
+    bool absWarning() const { return m_absWarning; }
+    bool oilWarning() const { return m_oilWarning; }
+    bool batteryWarning() const { return m_batteryWarning; }
+    bool airbagWarning() const { return m_airbagWarning; }
+    bool doorOpenWarning() const { return m_doorOpenWarning; }
 
 public slots:
     void setGasPedal(bool pressed);
@@ -47,6 +66,10 @@ public slots:
     void toggleHighBeams();
     void shiftUp();
     void shiftDown();
+
+    void updateParameter(const QString &name, double value);
+    void setSimulationEnabled(bool enabled) { m_simulationEnabled = enabled; }
+    void setCanActive(bool active);
 
 signals:
     void speedChanged();
@@ -61,6 +84,15 @@ signals:
     void odometerChanged();
     void headlightsChanged();
     void highBeamsChanged();
+    void canActiveChanged();
+    
+    void seatbeltDriverChanged();
+    void seatbeltPassengerChanged();
+    void absWarningChanged();
+    void oilWarningChanged();
+    void batteryWarningChanged();
+    void airbagWarningChanged();
+    void doorOpenWarningChanged();
 
 private slots:
     void updateSimulation();
@@ -70,7 +102,7 @@ private:
     double m_rpm = 800.0;
     double m_fuelLevel = 100.0;
     double m_coolantTemp = 20.0;
-    double m_odometer = 12530.0; // Start with some fake mileage
+    double m_odometer = 12530.0;
     
     enum Selector { Park, Reverse, Neutral, Drive, Manual };
     Selector m_selector = Park;
@@ -83,10 +115,20 @@ private:
     bool m_checkEngine = false;
     bool m_headlights = false;
     bool m_highBeams = false;
+    bool m_canActive = false;
+    
+    bool m_seatbeltDriver = false;
+    bool m_seatbeltPassenger = false;
+    bool m_absWarning = false;
+    bool m_oilWarning = false;
+    bool m_batteryWarning = false;
+    bool m_airbagWarning = false;
+    bool m_doorOpenWarning = false;
 
     QTimer *m_timer;
     bool m_gasPedal = false;
     bool m_brakePedal = false;
+    bool m_simulationEnabled = true;
     
     const double m_idleRpm = 800.0;
     const double m_maxRpm = 8000.0;

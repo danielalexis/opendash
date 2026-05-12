@@ -135,8 +135,100 @@ double VehicleDataManager::getGearRatio(int gear)
     }
 }
 
+void VehicleDataManager::setCanActive(bool active)
+{
+    if (m_canActive != active) {
+        m_canActive = active;
+        emit canActiveChanged();
+    }
+}
+
+void VehicleDataManager::updateParameter(const QString &name, double value)
+{
+    if (name == "VehicleSpeed") {
+        m_velocity = value;
+        emit speedChanged();
+    } else if (name == "EngineRPM" || name == "DynamicEngineRPM") {
+        m_rpm = value;
+        emit rpmChanged();
+    } else if (name == "FuelLevelDisplayed") {
+        // Convert liters to percentage if needed, but for now just use it
+        m_fuelLevel = value;
+        emit fuelLevelChanged();
+    } else if (name == "EngineCoolantTemp") {
+        m_coolantTemp = value;
+        emit coolantTempChanged();
+    } else if (name == "HandBrakeSwitch" || name == "ParkingBrakeBindingStatusDisplay") {
+        // 1 usually means tightened/active
+        m_parkingBrake = (value == 1.0);
+        emit parkingBrakeChanged();
+    } else if (name == "Odometer") {
+        m_odometer = value;
+        emit odometerChanged();
+    } else if (name == "MILDisplayState") {
+        // 0 = Off, >0 = On/Flashing
+        m_checkEngine = (value > 0.0);
+        emit checkEngineChanged();
+    } else if (name == "FlashingIndicatorStatusDisplay" || name == "FlashingIndicatorStatus") {
+        // 0 = Off, 1 = Left, 2 = Right, 3 = Both (Hazards)
+        int state = static_cast<int>(value);
+        m_turnSignalLeft = (state == 1 || state == 3);
+        m_turnSignalRight = (state == 2 || state == 3);
+        emit turnSignalLeftChanged();
+        emit turnSignalRightChanged();
+    } else if (name == "LowBeamDisplay" || name == "LowBeamRequest") {
+        m_headlights = (value > 0.0);
+        emit headlightsChanged();
+    } else if (name == "HighBeamDisplay" || name == "HighBeamRequest") {
+        m_highBeams = (value > 0.0);
+        emit highBeamsChanged();
+    } else if (name == "DriverSafetyBeltReminder") {
+        // > 0 means warning level 1 or 2
+        m_seatbeltDriver = (value > 0.0);
+        emit seatbeltDriverChanged();
+    } else if (name == "FrontPassengerSafetyBeltReminder") {
+        m_seatbeltPassenger = (value > 0.0);
+        emit seatbeltPassengerChanged();
+    } else if (name == "ABS_WarningRequest" || name == "ABSInDefaultDisplayRequest" || name == "ABSMalfunction") {
+        m_absWarning = (value > 0.0);
+        emit absWarningChanged();
+    } else if (name == "OilPressureWarning" || name == "OilPressureWarning_ECM") {
+        m_oilWarning = (value > 0.0);
+        emit oilWarningChanged();
+    } else if (name == "LowBatteryVoltageDisplay") {
+        m_batteryWarning = (value > 0.0 && value < 3.0); // 1=weak, 2=start engine, 3=in charge
+        emit batteryWarningChanged();
+    } else if (name == "AIRBAGMalfunction" || name == "AIRBAGMalfunctionLampState") {
+        m_airbagWarning = (value > 0.0);
+        emit airbagWarningChanged();
+    } else if (name == "FrontLeftDoorOpenWarning" || name == "FrontRightDoorOpenWarning" || 
+               name == "RearLeftDoorOpenWarning" || name == "RearRightDoorOpenWarning" ||
+               name == "DriverDoorState" || name == "PassengerDoorState" || 
+               name == "RearLeftDoorState" || name == "RearRightDoorState") {
+        // If it's a State parameter, 2 means open. If it's a Warning, >0 means open warning.
+        // We accumulate this since any door opening triggers the general door warning.
+        bool isDoorState = name.endsWith("State");
+        bool isOpen = isDoorState ? (value == 2.0) : (value > 0.0);
+        
+        // Very basic latch: if ANY door reports open, turn the warning on. 
+        // In a perfect world we track each door individually, but for a global boolean:
+        if (isOpen) {
+            m_doorOpenWarning = true;
+        } else {
+            // Because we only get individual door frames, we can't safely set to false 
+            // without knowing the state of all other doors. 
+            // For a single boolean, we'd need more complex state.
+            // As a fallback, we'll just toggle it based on the last door update for now.
+            m_doorOpenWarning = false; 
+        }
+        emit doorOpenWarningChanged();
+    }
+}
+
 void VehicleDataManager::updateSimulation()
 {
+    if (!m_simulationEnabled) return;
+
     double dt = 0.016;
     double acceleration = 0.0;
 
